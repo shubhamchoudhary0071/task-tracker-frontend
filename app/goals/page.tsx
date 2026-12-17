@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { CalendarCheck, ChevronLeft, ChevronRight, Clock, ExternalLink, RotateCcw, Target } from 'lucide-react'
+import { CalendarCheck, ChevronLeft, ChevronRight, CircleHelp, Clock, ExternalLink, RotateCcw, Target } from 'lucide-react'
 import { toast } from 'sonner'
 
 import AppShell from '@/components/app-shell'
@@ -12,11 +12,13 @@ import {
   DEFAULT_GOAL_ID,
   TOPIC_COLOR,
   TYPE_LABEL,
+  confusedFollowUp,
   countStatuses,
   fetchGoal,
   planPosition,
   reviewMatches,
   saveItemStatus,
+  stillConfused,
   type Goal,
   type PlanItem,
   type PlanStatus,
@@ -73,6 +75,7 @@ export default function GoalsPage() {
   }, [items])
 
   const dayItems = byDay.get(day) ?? []
+  const leftovers = useMemo(() => stillConfused(items, day), [items, day])
   const dayMinutes = dayItems.reduce((sum, item) => sum + item.estimatedMinutes, 0)
   const overall = countStatuses(items)
   const topics = useMemo(() => {
@@ -89,7 +92,12 @@ export default function GoalsPage() {
       const previous = item.status
       setItems((list) => list.map((entry) => (entry.id === item.id ? { ...entry, status } : entry)))
       try {
-        await saveItemStatus(goal.id, item.id, status)
+        const saved = await saveItemStatus(goal.id, item.id, status)
+        setItems((list) =>
+          list.map((entry) =>
+            entry.id === item.id ? { ...entry, confusedAt: saved.confusedAt, confusedReviewDates: saved.confusedReviewDates } : entry,
+          ),
+        )
       } catch (err) {
         setItems((list) => list.map((entry) => (entry.id === item.id ? { ...entry, status: previous } : entry)))
         toast.error(apiMessage(err, 'Could not save that status'))
@@ -227,6 +235,10 @@ export default function GoalsPage() {
                 ))}
               </ul>
             </section>
+
+            {leftovers.length ? (
+              <StillConfused items={leftovers} onDate={first?.date ?? today} onStatus={setStatus} />
+            ) : null}
           </div>
 
           <aside className="space-y-4">
@@ -340,6 +352,36 @@ function ReviewSlot({ slot, items, onStatus }: { slot: PlanItem; items: PlanItem
         </ul>
       )}
     </div>
+  )
+}
+
+function StillConfused({ items, onDate, onStatus }: { items: PlanItem[]; onDate: string; onStatus: (item: PlanItem, status: PlanStatus) => void }) {
+  return (
+    <section className="overflow-hidden rounded-2xl border border-amber-600/30 bg-card" aria-labelledby="still-confused-heading">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-4 sm:px-5">
+        <h2 id="still-confused-heading" className="flex items-center gap-1.5 text-sm font-semibold">
+          <CircleHelp size={15} className="text-amber-600" /> Still confused
+        </h2>
+        <span className="text-xs text-muted-foreground">
+          {items.length} from earlier days · no review slot left
+        </span>
+      </div>
+      <ul className="divide-y divide-border">
+        {items.map((item) => {
+          const followUp = confusedFollowUp(item, onDate)
+          return (
+            <li key={item.id} className="px-4 py-4 sm:px-5">
+              <PlanRow item={item} onStatus={onStatus} compact />
+              <p className="mt-2 text-xs text-muted-foreground">
+                {followUp.due ? <span className="mr-1.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-800 dark:text-amber-300">Review due</span> : null}
+                {item.confusedAt ? `Marked confused ${format(parseISO(item.confusedAt), 'MMM d')}` : 'Marked confused'}
+                {followUp.next ? ` · next review ${format(parseISO(followUp.next), 'MMM d')}` : ''}
+              </p>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 

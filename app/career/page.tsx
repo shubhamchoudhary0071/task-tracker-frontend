@@ -153,7 +153,9 @@ export default function CareerPage() {
               </div>
             </div>
 
-            {visible.length === 0 ? (
+            {applications.length === 0 ? (
+              <p className="px-4 py-10 text-center text-sm text-muted-foreground">No applications yet. The Career bot syncs these daily.</p>
+            ) : visible.length === 0 ? (
               <p className="px-4 py-10 text-center text-sm text-muted-foreground">No applications match these filters.</p>
             ) : (
               <div className="divide-y divide-border">
@@ -174,7 +176,7 @@ export default function CareerPage() {
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="truncate text-sm font-medium">{app.company}</span>
-                            {app.url ? (
+                            {/^https?:\/\//i.test(app.url) ? (
                               <a
                                 href={app.url}
                                 target="_blank"

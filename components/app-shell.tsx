@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes'
 import { format } from 'date-fns'
 import {
   BarChart3,
+  Briefcase,
   Check,
   History,
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
   Moon,
   Search,
   Sun,
+  Target,
 } from 'lucide-react'
 
 import TaskDialogs from '@/components/task-dialogs'
@@ -26,6 +28,8 @@ const NAV = [
   { href: '/', label: 'Today', icon: LayoutDashboard },
   { href: '/history', label: 'History', icon: History },
   { href: '/reports', label: 'Reports', icon: BarChart3 },
+  { href: '/career', label: 'Career', icon: Briefcase },
+  { href: '/goals', label: 'Goals', icon: Target },
 ]
 
 function useUsername() {
@@ -225,7 +229,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
         aria-label="Primary"
       >
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           {NAV.map(({ href, label, icon: Icon }) => {
             const active = pathname === href
             return (
@@ -234,7 +238,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px]',
+                  'flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px]',
                   active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
                 )}
               >

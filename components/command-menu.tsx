@@ -92,6 +92,12 @@ export default function CommandMenu() {
               <Command.Item className="flex min-h-11 items-center px-3 text-sm" onSelect={() => go('/reports')}>
                 Reports
               </Command.Item>
+              <Command.Item className="flex min-h-11 items-center px-3 text-sm" onSelect={() => go('/career')}>
+                Career
+              </Command.Item>
+              <Command.Item className="flex min-h-11 items-center px-3 text-sm" onSelect={() => go('/goals')}>
+                Goals
+              </Command.Item>
               <Command.Item
                 className="flex min-h-11 items-center px-3 text-sm"
                 onSelect={() => {
